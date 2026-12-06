@@ -46,5 +46,13 @@
     "upstream_dependency": ".assets/SDD-Structure.txt",
     "upstream_dependency_hash": "BB4EB942A4C53EC94810E1F26FBFDFDF7C5FC403035F5DE9CB1224D057AC6588",
     "rationale": "Those files disagreed with the control tree, the bindings, or the checked-in mains. Coverage numbers were not changed."
+  },
+  {
+    "timestamp": "2026-12-06T14:54:38Z",
+    "stage": "DOCUMENTATION",
+    "action_taken": "Added .assets/Fraud-AML-Prediction-Guidelines.md with the business purpose, design principles, and panel manual, including the payment and deployment diagrams. Linked it from README.md and the summary report.",
+    "upstream_dependency": ".assets/SDD-Structure.txt",
+    "upstream_dependency_hash": "BB4EB942A4C53EC94810E1F26FBFDFDF7C5FC403035F5DE9CB1224D057AC6588",
+    "rationale": "Operators had a start-stop README and no brochure that states why the lab exists or how to use each workspace."
   }
 ]
