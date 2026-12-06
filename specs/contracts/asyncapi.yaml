@@ -1,0 +1,68 @@
+asyncapi: 2.6.0
+info:
+  title: FRAML events
+  version: 0.1.0
+  description: Topic names match .assets/SDD-Structure.txt section 8.
+servers:
+  lab:
+    url: localhost:9092
+    protocol: kafka
+    description: apache/kafka:3.8.0 KRaft
+channels:
+  framl.payments.inbound.v1:
+    description: Keyed by originator.account_id
+    publish:
+      message:
+        name: PaymentInbound
+        payload:
+          $ref: payment-event.v1.schema.json
+  framl.features.updated.v1:
+    description: Keyed by account_id
+    subscribe:
+      message:
+        name: FeatureUpdated
+        payload:
+          type: object
+          required: [account_id, feature_snapshot_id]
+          properties:
+            account_id: { type: string }
+            feature_snapshot_id: { type: string }
+  framl.decisions.audit.v1:
+    description: Keyed by tx_id
+    publish:
+      message:
+        name: DecisionAudit
+        payload:
+          $ref: score-response.v1.schema.json
+  framl.cases.opened.v1:
+    description: Keyed by case_id
+    publish:
+      message:
+        name: CaseOpened
+        payload:
+          type: object
+          required: [case_id, tx_id]
+          properties:
+            case_id: { type: string }
+            tx_id: { type: string }
+  framl.entities.resolved.v1:
+    description: Keyed by entity_id
+    publish:
+      message:
+        name: EntityResolved
+        payload:
+          type: object
+          required: [entity_id]
+          properties:
+            entity_id: { type: string }
+  framl.pkyc.rescore.v1:
+    description: Keyed by entity_id
+    publish:
+      message:
+        name: PkycRescore
+        payload:
+          type: object
+          required: [entity_id, reason]
+          properties:
+            entity_id: { type: string }
+            reason: { type: string }

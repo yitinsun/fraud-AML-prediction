@@ -1,0 +1,22 @@
+---
+description: Keep specs, contracts, and .assets notes aligned to SDD-Structure
+globs: "{specs/**,.assets/**}"
+alwaysApply: false
+---
+
+# Spec consistency
+
+`.assets/SDD-Structure.txt` is the control document. After editing a spec, re-check:
+
+- C1–C2 paths and operation owners
+- C3 panel calls
+- C4 feature names across the payment note, `DATA_MODEL.md`, and the score-request schema
+- C5 decision actions
+- C6 Kafka topic names
+- C7 version pins
+- C8 security deferral wording
+- C9 MySQL-only storage
+
+Do not rename `POST /v1/framl/score` or the feature fields in
+`.assets/fraud-AML-prediction-2.md`. Narrow the implementation in the specs
+instead of editing those names.
