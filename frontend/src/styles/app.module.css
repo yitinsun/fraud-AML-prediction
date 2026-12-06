@@ -1,0 +1,96 @@
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+  background: #121417;
+  color: #e7e4dc;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.rail {
+  padding: 16px 12px;
+  border-right: 1px solid #2a2e34;
+}
+
+.rail a {
+  display: block;
+  color: #e7e4dc;
+  text-decoration: none;
+  padding: 6px 8px;
+}
+
+.main {
+  padding: 16px 20px;
+}
+
+.top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.chip {
+  border: 1px solid #3a4048;
+  padding: 4px 8px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 12px;
+}
+
+.tile {
+  grid-column: span 3;
+  background: #1b1f24;
+  padding: 12px;
+}
+
+.wide {
+  grid-column: span 7;
+  background: #1b1f24;
+  padding: 12px;
+}
+
+.side {
+  grid-column: span 5;
+  background: #1b1f24;
+  padding: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #2a2e34;
+}
+
+.mono {
+  font-family: Consolas, monospace;
+}
+
+.ALLOW { color: #2f7d4a; }
+.STEP_UP_AUTH { color: #3d7ea6; }
+.HOLD_AND_CHALLENGE { color: #e0a100; }
+.BLOCK { color: #c4362c; }
+
+button, input, textarea, select {
+  background: #1b1f24;
+  color: #e7e4dc;
+  border: 1px solid #3a4048;
+  padding: 6px 8px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  font-family: Consolas, monospace;
+}

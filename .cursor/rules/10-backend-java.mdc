@@ -1,0 +1,27 @@
+---
+description: Spring Boot 3.3.5 / Java 21 rules for the ten FRAML modules
+globs: backend/**
+alwaysApply: false
+---
+
+# Backend Java
+
+Binding specs: `specs/greenfield/TECH_STACK.md`, `SERVICE_CATALOG.md`,
+`DATA_MODEL.md`, and `specs/contracts/openapi.yaml`.
+Parent POM is Spring Boot **3.3.5**, Java **21**. Module list and ports are
+section 7 of `.assets/SDD-Structure.txt`.
+
+## Boundary
+
+- HTTP bodies are immutable Java `record`s. Do not use Lombok `@Data` on them.
+- JPA entities may use `@Getter`, `@Setter`, `@NoArgsConstructor`, `@AllArgsConstructor`.
+- Lombok allow-list: `@Slf4j`, `@NoArgsConstructor`, `@AllArgsConstructor`, `@Getter`, `@Setter`.
+- Repositories are Spring Data JPA. No SQL built with `+` or string format.
+- `ddl-auto` is `none`. Schema comes from SQL init files that match `DATA_MODEL.md`.
+- Each module exposes `GET /health`. Do not add Spring Security.
+- Secrets use `${PROPERTY:lab-default}`. Never commit a new literal production password.
+- Hot path stays inside payment-gateway orchestration. Shadow scoring must not block the 50 ms SLA.
+
+## Dependencies
+
+Add only artifacts named in `TECH_STACK.md`. A new library is high-impact and stops for a human.

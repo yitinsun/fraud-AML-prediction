@@ -1,0 +1,17 @@
+---
+description: React 19 / TypeScript panel rules for the FRAML operations console
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend panel
+
+Binding specs: `specs/frontend/PRD.md`, `DESIGN.md`, `TECH_STACK.md`.
+Node.js **24**. The panel talks only to api-edge (`/v1` proxied to port 8080).
+
+- Do not add endpoints. If a screen needs data, the OpenAPI catalog already lists it.
+- Routes are exactly the list in `.assets/SDD-Structure.txt` section 10.
+- Decision actions rendered in the UI are only
+  `ALLOW`, `STEP_UP_AUTH`, `HOLD_AND_CHALLENGE`, and `BLOCK`.
+- Dependencies are the frontend allow-list. No extra UI kit, no axios, no auth SDK.
+- v1 has no login screen and no role switcher. Do not fake RBAC.

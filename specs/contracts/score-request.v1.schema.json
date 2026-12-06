@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "framl.score.request.v1",
+  "type": "object",
+  "required": ["request_id", "event", "features", "model_routing"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "event": { "$ref": "payment-event.v1.schema.json" },
+    "features": {
+      "type": "object",
+      "required": [
+        "out_tx_count_1h",
+        "out_amount_sum_24h",
+        "in_to_out_ratio_1h",
+        "time_since_last_in_sec",
+        "amount_zscore_90d",
+        "is_first_time_beneficiary",
+        "new_device_and_high_amt",
+        "active_call_new_payee",
+        "ip_proxy_or_hosting_flag",
+        "device_shared_cust_7d",
+        "bene_fan_in_unique_24h",
+        "min_hops_to_sar_entity",
+        "gnn_mule_embedding_score",
+        "account_age_days",
+        "sanctions_pep_max_score"
+      ],
+      "properties": {
+        "out_tx_count_1h": { "type": "integer" },
+        "out_amount_sum_24h": { "type": "number" },
+        "in_to_out_ratio_1h": { "type": "number" },
+        "time_since_last_in_sec": { "type": "integer" },
+        "amount_zscore_90d": { "type": "number" },
+        "is_first_time_beneficiary": { "type": "boolean" },
+        "new_device_and_high_amt": { "type": "boolean" },
+        "active_call_new_payee": { "type": "boolean" },
+        "ip_proxy_or_hosting_flag": { "type": "boolean" },
+        "device_shared_cust_7d": { "type": "integer" },
+        "bene_fan_in_unique_24h": { "type": "integer" },
+        "min_hops_to_sar_entity": { "type": "integer" },
+        "gnn_mule_embedding_score": { "type": "number" },
+        "account_age_days": { "type": "integer" },
+        "sanctions_pep_max_score": { "type": "number" }
+      }
+    },
+    "model_routing": {
+      "type": "object",
+      "required": ["champion_model_version", "shadow_model_version"],
+      "properties": {
+        "champion_model_version": { "const": "framl-ensemble-v4.2.1" },
+        "shadow_model_version": { "const": "framl-transformer-v5.0.0-rc2" }
+      }
+    }
+  }
+}
