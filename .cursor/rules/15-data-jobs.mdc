@@ -1,0 +1,16 @@
+---
+description: Flink 1.20.1 and Spark 3.5.3 jobs that sink only to MySQL 8
+globs: jobs/**
+alwaysApply: false
+---
+
+# Streaming and batch jobs
+
+- `jobs/streaming-features` is Flink **1.20.1**. It consumes
+  `framl.payments.inbound.v1` and upserts `feature_snapshot` in MySQL 8.
+- `jobs/batch-graph` is Spark **3.5.3**. It writes `graph_edge` aggregates and
+  `gnn_mule_embedding_score` (structural surrogate) to MySQL 8.
+- Kafka image is `apache/kafka:3.8.0`. Do not add ZooKeeper.
+- Do not introduce Redis, Iceberg, Neo4j, or a second database.
+- Checkpoints use the local filesystem. Durable features and scores live in MySQL.
+- Column names match `.assets/fraud-AML-prediction-2.md` and `DATA_MODEL.md`.

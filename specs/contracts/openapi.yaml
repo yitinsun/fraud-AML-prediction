@@ -1,0 +1,312 @@
+openapi: 3.0.3
+info:
+  title: FRAML platform API
+  version: 0.1.0
+  description: >
+    Same paths and operationIds as specs/greenfield/PRD.md section 6.
+    No 401 or 403 in v1.
+servers:
+  - url: http://localhost:8080
+    description: api-edge (panel)
+  - url: http://localhost:8081
+    description: payment-gateway
+paths:
+  /v1/framl/score:
+    post:
+      operationId: scorePayment
+      tags: [payment-gateway]
+      responses:
+        "200": { description: Decision }
+        "400": { description: Malformed JSON }
+        "409": { description: Duplicate tx_id }
+        "422": { description: Business rule rejection }
+        "504": { description: Champion SLA exceeded }
+  /v1/framl/decisions/{txId}:
+    get:
+      operationId: getDecision
+      tags: [payment-gateway]
+      parameters:
+        - $ref: "#/components/parameters/TxId"
+      responses:
+        "200": { description: Decision }
+        "404": { description: Unknown tx }
+  /v1/framl/decisions:
+    get:
+      operationId: listDecisions
+      tags: [payment-gateway]
+      responses:
+        "200": { description: Decision page }
+  /v1/rules/evaluate:
+    post:
+      operationId: evaluateRules
+      tags: [rules-guardrail]
+      responses:
+        "200": { description: Rule result }
+        "400": { description: Malformed JSON }
+  /v1/lists/sanctions:
+    get:
+      operationId: listSanctions
+      tags: [rules-guardrail]
+      responses:
+        "200": { description: Sanction rows }
+    post:
+      operationId: createSanction
+      tags: [rules-guardrail]
+      responses:
+        "201": { description: Created }
+        "409": { description: Duplicate list key }
+        "400": { description: Malformed JSON }
+  /v1/lists/corridors:
+    get:
+      operationId: listCorridors
+      tags: [rules-guardrail]
+      responses:
+        "200": { description: Corridor rows }
+  /v1/features/{accountId}/snapshot:
+    get:
+      operationId: getSnapshot
+      tags: [feature-store]
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      responses:
+        "200": { description: Snapshot }
+        "404": { description: Unknown account }
+    put:
+      operationId: putSnapshot
+      tags: [feature-store]
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      responses:
+        "200": { description: Upserted }
+        "400": { description: Malformed JSON }
+  /v1/scoring/champion:
+    post:
+      operationId: scoreChampion
+      tags: [scoring]
+      responses:
+        "200": { description: Champion probabilities and reason codes }
+        "422": { description: Unknown model version }
+        "504": { description: SLA exceeded }
+  /v1/scoring/models/{version}/coefficients:
+    get:
+      operationId: getCoefficients
+      tags: [scoring]
+      parameters:
+        - $ref: "#/components/parameters/Version"
+      responses:
+        "200": { description: Coefficient JSON }
+        "404": { description: Unknown version }
+  /v1/graph/entities/{entityId}/neighborhood:
+    get:
+      operationId: getNeighborhood
+      tags: [graph-intel]
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      responses:
+        "200": { description: Adjacent nodes }
+        "404": { description: Unknown entity }
+  /v1/graph/entities/{entityId}/hops:
+    get:
+      operationId: getHops
+      tags: [graph-intel]
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      responses:
+        "200": { description: Hop distance or -1 }
+        "404": { description: Unknown entity }
+  /v1/graph/rings:
+    get:
+      operationId: listRings
+      tags: [graph-intel]
+      responses:
+        "200": { description: Ring summaries }
+  /v1/entities/{entityId}:
+    get:
+      operationId: getEntity
+      tags: [entity-resolution]
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      responses:
+        "200": { description: Entity 360 summary }
+        "404": { description: Unknown entity }
+  /v1/entities/resolve:
+    post:
+      operationId: resolveEntity
+      tags: [entity-resolution]
+      responses:
+        "200": { description: Existing link }
+        "201": { description: New link }
+        "400": { description: Malformed JSON }
+  /v1/entities/{entityId}/ubos:
+    get:
+      operationId: listUbos
+      tags: [entity-resolution]
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      responses:
+        "200": { description: UBO links }
+        "404": { description: Unknown entity }
+  /v1/onboarding/assess:
+    post:
+      operationId: assessOnboarding
+      tags: [entity-resolution]
+      responses:
+        "200": { description: Onboarding assessment }
+        "400": { description: Malformed JSON }
+  /v1/sessions/score:
+    post:
+      operationId: scoreSession
+      tags: [entity-resolution]
+      responses:
+        "200": { description: Session score }
+        "400": { description: Malformed JSON }
+  /v1/pkyc/{entityId}/rating:
+    get:
+      operationId: getRating
+      tags: [pkyc-risk]
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      responses:
+        "200": { description: Current rating }
+        "404": { description: Unknown entity }
+  /v1/pkyc/queue:
+    get:
+      operationId: listPkycQueue
+      tags: [pkyc-risk]
+      responses:
+        "200": { description: Rescore queue }
+  /v1/pkyc/{entityId}/rescore:
+    post:
+      operationId: rescorePkyc
+      tags: [pkyc-risk]
+      parameters:
+        - $ref: "#/components/parameters/EntityId"
+      responses:
+        "200": { description: Rescored }
+        "404": { description: Unknown entity }
+  /v1/cases:
+    get:
+      operationId: listCases
+      tags: [case-investigation]
+      responses:
+        "200": { description: Cases }
+    post:
+      operationId: openCase
+      tags: [case-investigation]
+      responses:
+        "201": { description: Opened }
+        "409": { description: Duplicate case for tx }
+        "400": { description: Malformed JSON }
+  /v1/cases/{caseId}:
+    get:
+      operationId: getCase
+      tags: [case-investigation]
+      parameters:
+        - $ref: "#/components/parameters/CaseId"
+      responses:
+        "200": { description: Case }
+        "404": { description: Unknown case }
+  /v1/cases/{caseId}/dispositions:
+    post:
+      operationId: addDisposition
+      tags: [case-investigation]
+      parameters:
+        - $ref: "#/components/parameters/CaseId"
+      responses:
+        "200": { description: Disposition stored }
+        "404": { description: Unknown case }
+  /v1/cases/{caseId}/sar-draft:
+    post:
+      operationId: draftSar
+      tags: [case-investigation]
+      parameters:
+        - $ref: "#/components/parameters/CaseId"
+      responses:
+        "200": { description: Template narrative }
+        "404": { description: Unknown case }
+        "422": { description: Case has no snapshot to cite }
+  /v1/models:
+    get:
+      operationId: listModels
+      tags: [model-governance]
+      responses:
+        "200": { description: Registry }
+  /v1/models/{version}:
+    get:
+      operationId: getModel
+      tags: [model-governance]
+      parameters:
+        - $ref: "#/components/parameters/Version"
+      responses:
+        "200": { description: Model row }
+        "404": { description: Unknown version }
+  /v1/models/{version}/promote:
+    post:
+      operationId: promoteModel
+      tags: [model-governance]
+      parameters:
+        - $ref: "#/components/parameters/Version"
+      responses:
+        "200": { description: Promoted in lab }
+        "404": { description: Unknown version }
+  /v1/audits/decisions/{txId}:
+    get:
+      operationId: getDecisionAudit
+      tags: [model-governance]
+      parameters:
+        - $ref: "#/components/parameters/TxId"
+      responses:
+        "200": { description: Audit row }
+        "404": { description: Unknown tx }
+  /v1/panel/command-center:
+    get:
+      operationId: panelCommandCenter
+      tags: [api-edge]
+      responses:
+        "200": { description: Aggregated counts }
+  /v1/panel/pipeline-health:
+    get:
+      operationId: panelPipelineHealth
+      tags: [api-edge]
+      responses:
+        "200": { description: MySQL, Kafka, job status }
+  /v1/panel/latency-budget:
+    get:
+      operationId: panelLatencyBudget
+      tags: [api-edge]
+      responses:
+        "200": { description: Stage latencies }
+  /health:
+    get:
+      operationId: health
+      tags: [every-module]
+      responses:
+        "200": { description: UP }
+        "503": { description: MySQL ping failed }
+components:
+  parameters:
+    TxId:
+      name: txId
+      in: path
+      required: true
+      schema: { type: string }
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema: { type: string }
+    EntityId:
+      name: entityId
+      in: path
+      required: true
+      schema: { type: string }
+    CaseId:
+      name: caseId
+      in: path
+      required: true
+      schema: { type: string }
+    Version:
+      name: version
+      in: path
+      required: true
+      schema: { type: string }

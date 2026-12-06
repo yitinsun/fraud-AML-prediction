@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "framl.payments.inbound.v1",
+  "type": "object",
+  "required": ["event_id", "event_timestamp_utc", "rail", "message_type", "transaction", "originator", "beneficiary", "session_context"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "event_timestamp_utc": { "type": "string" },
+    "rail": { "enum": ["FEDNOW", "RTP", "SEPA_INSTANT", "ACH", "WIRE", "CARD", "CRYPTO"] },
+    "message_type": { "type": "string" },
+    "transaction": {
+      "type": "object",
+      "required": ["tx_id", "amount", "currency", "direction"],
+      "properties": {
+        "tx_id": { "type": "string" },
+        "end_to_end_id": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "direction": { "enum": ["OUTBOUND", "INBOUND"] },
+        "purpose_code": { "type": "string" }
+      }
+    },
+    "originator": {
+      "type": "object",
+      "required": ["customer_id", "account_id"],
+      "properties": {
+        "customer_id": { "type": "string" },
+        "account_id": { "type": "string" },
+        "account_opened_utc": { "type": "string" },
+        "kyc_tier": { "type": "string" },
+        "entity_type": { "enum": ["INDIVIDUAL", "CORPORATE", "TRUST"] }
+      }
+    },
+    "beneficiary": {
+      "type": "object",
+      "required": ["account_id"],
+      "properties": {
+        "name": { "type": "string" },
+        "account_id": { "type": "string" },
+        "routing_bic": { "type": "string" },
+        "institution_country": { "type": "string" },
+        "is_internal_on_us": { "type": "boolean" }
+      }
+    },
+    "session_context": {
+      "type": "object",
+      "properties": {
+        "session_id": { "type": "string" },
+        "device_id": { "type": "string" },
+        "ip_address": { "type": "string" },
+        "auth_method": { "type": "string" },
+        "active_voice_call_detected": { "type": "boolean" },
+        "session_duration_sec": { "type": "integer" },
+        "biometric_cadence_score": { "type": "number" }
+      }
+    }
+  }
+}

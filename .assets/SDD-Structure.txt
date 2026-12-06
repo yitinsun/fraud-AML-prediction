@@ -1,0 +1,320 @@
+FRAML prediction — software design structure (v1)
+================================================
+Control document for this repository. The pasted URL-shortener tree is retired.
+Every spec, rule, and governance file must match this tree and the checks in
+section 6. If they disagree, this file wins until a human edits it and re-runs
+the checks.
+
+Project: fraud-AML-prediction
+Audience: management review, then the next implementation pass.
+Code status: Gate 2 is approved (`[APPROVED: yitin]`). Implementation of
+backend, jobs, compose, and the panel is authorized. Do not stop to ask.
+Authentication stays excluded. That exclusion is closed.
+
+1. What changed from the pasted tree
+-------------------------------------
+- Domain is unified fraud + AML (FRAML), not URL shortening. There is no
+  Base62 encoder, no /api/v1/shorten, and no url-shortener skill.
+- Normative product narrative is the three notes in .assets/, not a single PRD
+  invented beside them.
+- Persistence is MySQL 8.0 only. Redis, Aerospike, DynamoDB, Neo4j, Iceberg,
+  Postgres, and MongoDB are not part of v1 (section 4).
+- Runtime adds apache/kafka:3.8.0, Flink, and Spark. They are jobs, not extra
+  databases.
+- Backend is a Spring Boot 3.3.x multi-module set. Frontend is a dense React
+  TypeScript operations panel.
+- Authentication, authorization, and service-to-service security are deferred.
+  Sanctions and payment rules stay; they are FRAML controls, not the security
+  version.
+
+2. Version pins
+---------------
+Taken from this repo's README and, where a patch must be chosen, from
+C:\dev\ws\github\agenticAI\url-shortener-app\1\url-shortener-app
+(backend/pom.xml parent 3.3.5, Java 21, JaCoCo 0.8.12, frontend package.json).
+
+- Java 21
+- Spring Boot parent 3.3.5 (the 3.3.x line)
+- Maven 3.9+
+- Node.js 24
+- React 19.2.x, TypeScript 5.9.x, Vite 6.4.x, Vitest 3.2.x
+- MySQL 8.0.27 already running on this machine at localhost:3306
+  Database framl exists (utf8mb4 / utf8mb4_unicode_ci). Do not start
+  another MySQL or publish port 3306. Connector/J comes from the Boot BOM.
+- Test database only: H2 in MySQL mode, test scope. Not a deployed database.
+- Kafka image apache/kafka:3.8.0 (KRaft, no ZooKeeper)
+- Flink 1.20.1 (streaming-features job)
+- Spark 3.5.3 (batch-graph job)
+- JaCoCo 0.8.12, line coverage >= 0.80 per Spring module
+
+Do not float these versions inside TECH_STACK files. Quote this section.
+
+3. Source notes (do not relocate)
+---------------------------------
+.assets/fraud-AML-prediction-0.md   capabilities, typologies, phased rollout
+.assets/fraud-AML-prediction-1.md   services shape, feature groups, graph,
+                                    model-risk narrative
+.assets/fraud-AML-prediction-2.md   payment event, feature names, score
+                                    contract, 75 ms budget
+
+Specs may narrow those notes for this machine. They may not rename feature
+fields, the score path, or the decision actions.
+
+4. Machine substitution register
+--------------------------------
+The notes mention stores this machine does not have. v1 maps them as follows.
+The notes stay as industry context. Specs implement the right-hand column.
+
+| Note language                         | v1 implementation                          |
+| Redis / Aerospike / DynamoDB          | MySQL 8 table feature_snapshot             |
+| Iceberg / lakehouse audit             | MySQL 8 table decision_audit (append-only) |
+| Graph database                        | MySQL 8 graph_node and graph_edge          |
+| Consortium / federated learning       | Lab columns and APIs only. No partner net. |
+| Live GNN / transformer runtime        | Contract fields kept. Java champion plus   |
+|                                       | Spark structural score. Native GNN and LLM |
+|                                       | runtimes are out of v1.                    |
+| Commercial sanctions vendor           | MySQL list tables and a lab matcher        |
+| Spring Security, OAuth, mTLS, RBAC    | Out of v1. See specs/brownfield/01-*.md    |
+
+5. Gate 2
+---------
+Do not create or edit backend/**, jobs/**, frontend/package.json, or
+frontend/src/** until the workspace root contains GATE2_APPROVAL.txt with a
+line [APPROVED: HUMAN_ENGINEER_ID].
+
+Allowed before that file exists:
+  specs/**, AGENTS.md, .cursor/rules/**, .cursor/skills/**,
+  .assets/**, docker-compose.yml, SDLC_AUDIT_LOG.json, SDLC_METRICS.json,
+  README.md
+
+This structure does not create GATE2_APPROVAL.txt. A human writes it.
+Security work is not that approval. It is a later version
+(specs/brownfield/01-security-deferred.md) and stays unscheduled in v1.
+
+6. Cross-file checks
+--------------------
+Run these after any spec edit. A check fails if the two sides differ.
+
+C1  PRD endpoint table          = specs/contracts/openapi.yaml paths
+C2  OpenAPI operationIds        = SERVICE_CATALOG owners
+C3  Panel routes in frontend PRD call only paths listed in the OpenAPI
+C4  Feature names in .assets/fraud-AML-prediction-2.md section 2
+    = DATA_MODEL.feature_snapshot columns
+    = specs/contracts/score-request.v1.schema.json properties
+C5  Decision actions ALLOW | STEP_UP_AUTH | HOLD_AND_CHALLENGE | BLOCK
+    = score-response schema = frontend interdiction states
+C6  Kafka topics in section 8   = asyncapi.yaml channels
+    = SYSTEM_DESIGN topic table
+C7  Version pins in section 2   = both TECH_STACK files
+C8  "Out of v1" security list   = AGENTS.md = 00-lifecycle.mdc
+    = TECH_STACK.md = brownfield/01-security-deferred.md
+C9  Forbidden databases         = DATA_MODEL.md = SYSTEM_DESIGN.md
+C10 Service ids in section 7    = SERVICE_CATALOG.md
+    Compose service is only kafka. MySQL is the host server on port 3306.
+C11 Required-now paths below    exist on disk
+C12 Scenario files do not invent coverage, ports, or files that are absent
+
+7. Services (complex backend)
+-----------------------------
+One MySQL database: framl. One Kafka cluster. Spring modules under backend/.
+Jobs under jobs/. Ports are lab defaults.
+
+| Id                    | Port | Role                                              |
+| api-edge              | 8080 | Panel BFF. Aggregates the other HTTP services.    |
+| payment-gateway       | 8081 | ISO 20022 ingest and hot-path orchestration.      |
+| rules-guardrail       | 8082 | Sanctions, embargo, limit, freeze rules.          |
+| feature-store         | 8083 | Point-in-time feature read and upsert.            |
+| scoring               | 8084 | Champion score, shadow record, reason codes.      |
+| graph-intel           | 8085 | Neighborhood, fan-in/out, hops, structural score. |
+| entity-resolution     | 8086 | Party, account, device, UBO links.                |
+| pkyc-risk             | 8087 | Dynamic risk rating and rescore queue.           |
+| case-investigation    | 8088 | Cases, dispositions, SAR dossier draft.           |
+| model-governance      | 8089 | Model registry and decision audit read.           |
+| streaming-features    | n/a  | Flink 1.20.1 job. Kafka to feature_snapshot.      |
+| batch-graph           | n/a  | Spark 3.5.3 job. Edges to structural score.       |
+
+Hot path (payment-gateway), budget from the payment note:
+  0-5 ms    rules-guardrail
+  5-15 ms   feature-store snapshot
+  15-32 ms  scoring champion (shadow does not block)
+  32-40 ms  action map
+  40-75 ms  return action; publish audit and optional case
+
+8. Kafka topics (apache/kafka:3.8.0)
+-------------------------------------
+framl.payments.inbound.v1     key originator.account_id
+framl.features.updated.v1     key account_id
+framl.decisions.audit.v1      key tx_id
+framl.cases.opened.v1         key case_id
+framl.entities.resolved.v1    key entity_id
+framl.pkyc.rescore.v1         key entity_id
+
+9. HTTP catalog (no auth in v1)
+-------------------------------
+Status codes: 200, 201, 400, 404, 409, 422, 503, 504.
+504 is the hot-path timeout (50 ms score SLA inside the 75 ms budget).
+503 is only GET /health when the MySQL ping fails.
+There is no 401 or 403 in v1.
+
+payment-gateway
+  POST /v1/framl/score
+  GET  /v1/framl/decisions/{txId}
+  GET  /v1/framl/decisions
+
+rules-guardrail
+  POST /v1/rules/evaluate
+  GET  /v1/lists/sanctions
+  POST /v1/lists/sanctions
+  GET  /v1/lists/corridors
+
+feature-store
+  GET  /v1/features/{accountId}/snapshot
+  PUT  /v1/features/{accountId}/snapshot
+
+scoring
+  POST /v1/scoring/champion
+  GET  /v1/scoring/models/{version}/coefficients
+
+graph-intel
+  GET  /v1/graph/entities/{entityId}/neighborhood
+  GET  /v1/graph/entities/{entityId}/hops
+  GET  /v1/graph/rings
+
+entity-resolution
+  GET  /v1/entities/{entityId}
+  POST /v1/entities/resolve
+  GET  /v1/entities/{entityId}/ubos
+  POST /v1/onboarding/assess
+  POST /v1/sessions/score
+
+pkyc-risk
+  GET  /v1/pkyc/{entityId}/rating
+  GET  /v1/pkyc/queue
+  POST /v1/pkyc/{entityId}/rescore
+
+case-investigation
+  GET  /v1/cases
+  POST /v1/cases
+  GET  /v1/cases/{caseId}
+  POST /v1/cases/{caseId}/dispositions
+  POST /v1/cases/{caseId}/sar-draft
+
+model-governance
+  GET  /v1/models
+  GET  /v1/models/{version}
+  POST /v1/models/{version}/promote
+  GET  /v1/audits/decisions/{txId}
+
+api-edge (panel only; same JSON as the owning service)
+  GET  /v1/panel/command-center
+  GET  /v1/panel/pipeline-health
+  GET  /v1/panel/latency-budget
+
+Each Spring module also exposes GET /health (UP/DOWN). Not Spring Security.
+Actuator is limited to health and info.
+
+10. Panel (complex frontend)
+----------------------------
+React 19 + TypeScript. Vite dev server port 5173 proxies /v1 to api-edge :8080.
+Routes:
+
+  /                  command center
+  /decisions         live decision tape
+  /interdictions     hold / challenge / block queue
+  /entities/:id      entity 360
+  /graph             ring explorer
+  /features          feature snapshot inspector
+  /cases             case list
+  /cases/:id         dossier and SAR draft
+  /typologies        typology catalog (read-only, from specs)
+  /models            champion, shadow, reason codes
+  /pkyc              rescore queue
+  /lists             sanctions and corridor lab lists
+  /pipeline          Kafka, Flink, Spark, MySQL health
+  /onboarding        onboarding assess form
+  /sessions          session score form
+
+11. MySQL 8 tables (database framl)
+-----------------------------------
+party            entity, account, device, ubo_link, session_signal
+pay              payment_event, decision
+feat             feature_snapshot   (columns = section C4 feature names)
+graph            graph_node, graph_edge
+list             sanctions_entry, corridor_rule, freeze
+casework         framl_case, disposition, sar_draft
+model            model_version, decision_audit
+pkyc             risk_rating, rescore_queue
+
+utf8mb4. Hibernate ddl-auto none. Schema file per module applied by Spring
+SQL init in dev, by the DBA or compose mount in prod. No Flyway in v1
+(same constraint as the reference URL-shortener stack).
+
+12. Tree
+--------
+Required before Gate 2 (must exist):
+
+AGENTS.md
+SDLC_AUDIT_LOG.json
+SDLC_METRICS.json
+README.md
+.assets/
+    SDD-Structure.txt                  # this file
+    fraud-AML-prediction-0.md
+    fraud-AML-prediction-1.md
+    fraud-AML-prediction-2.md
+.cursor/
+    rules/
+        00-lifecycle.mdc               # alwaysApply
+        10-backend-java.mdc            # globs: backend/**
+        15-data-jobs.mdc               # globs: jobs/**
+        20-frontend-react.mdc          # globs: frontend/**/*.{ts,tsx}
+        30-spec-consistency.mdc        # globs: specs/**, .assets/**
+    skills/
+        framl-sdlc/SKILL.md
+specs/
+    greenfield/
+        PRD.md
+        SYSTEM_DESIGN.md
+        TECH_STACK.md
+        TESTING_PLAN.md
+        INSTRUCTIONS.md
+        ORCHESTRATION_MANIFEST.md
+        SERVICE_CATALOG.md
+        DATA_MODEL.md
+        IMPLEMENTATION_BINDINGS.md     # formulas, JSON, packages, table owners
+    domain/
+        glossary.md
+        typologies.md
+    contracts/
+        openapi.yaml
+        asyncapi.yaml
+        payment-event.v1.schema.json
+        score-request.v1.schema.json
+        score-response.v1.schema.json
+    frontend/
+        PRD.md
+        DESIGN.md
+        TECH_STACK.md
+        TESTING_PLAN.md
+    scenarios/
+        01-greenfield.md               # evaluation index, not a generator
+        02-brownfield.md
+        03-ambiguous.md
+    brownfield/
+        01-security-deferred.md        # future version; do not implement in v1
+
+Absent until a human approves Gate 2:
+
+GATE2_APPROVAL.txt
+backend/                               # parent pom + 10 Spring modules
+jobs/streaming-features/               # Flink
+jobs/batch-graph/                      # Spark
+frontend/                              # React panel
+docker-compose.yml                     # kafka only; MySQL is already on the host
+
+13. Out of v1
+-------------
+Spring Security, OAuth2, OIDC, mTLS, RBAC, API keys, WAF, rate limits,
+secret managers, SAR visibility separation, real consortium calls, real
+blockchain nodes, commercial screening vendors, LLM SAR generation, native
+XGBoost/LightGBM/transformer serving, a second database, Flyway, ZooKeeper.

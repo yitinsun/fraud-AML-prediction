@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-12-05T18:00:00Z",
+    "stage": "REQUIREMENTS",
+    "action_taken": "Replaced the pasted URL-shortener tree in .assets/SDD-Structure.txt with the FRAML control tree and added the spec, rule, and governance set it requires. No backend or frontend source.",
+    "upstream_dependency": ".assets/SDD-Structure.txt",
+    "upstream_dependency_hash": "D8476612413458584E172D663246CB22606D68B247EF9AF113E00FBF4660AA80",
+    "rationale": "Gate 2 approval is absent. v1 is a management and implementation spec. Security remains deferred."
+  },
+  {
+    "timestamp": "2026-12-06T02:10:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Added IMPLEMENTATION_BINDINGS.md and aligned the data model, hot path, and scenario 01 with Gate 2 approval [APPROVED: yitin]. No application source.",
+    "upstream_dependency": ".assets/SDD-Structure.txt",
+    "upstream_dependency_hash": "A898C149F9906BDC159F7A46F59AB4B791BB4266C2D524C7B1FD058A6280CF37",
+    "rationale": "Catalog checks passed, but code generation still needed fixed formulas, JSON bodies, packages, and table owners."
+  },
+  {
+    "timestamp": "2026-12-06T02:25:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Closed remaining generation gaps: score order, rules body, health 503, ports 8091 and 8092, exact frontend versions, compose environment, and Gate 2 no longer a stop.",
+    "upstream_dependency": ".assets/SDD-Structure.txt",
+    "upstream_dependency_hash": "AFCEF09600E9ADE54D9D8A2E1D992D390157F37522C89297D73FD96E2A71225F",
+    "rationale": "An implementer could still halt on ambiguous typology actions, missing JSON fields, Kafka settings, or a Gate 2 stop that is already approved."
+  },
+  {
+    "timestamp": "2026-12-06T03:57:02Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Generated the ten Spring modules, Flink and Spark jobs, Kafka-only compose, and the React panel. mvn clean test from backend exited 0. Aggregate JaCoCo line ratio 0.899 (792 covered, 89 missed). Panel npm test and job unit tests passed. No images were built.",
+    "upstream_dependency": ".assets/SDD-Structure.txt",
+    "upstream_dependency_hash": "B572E29DBD0BA3F3C262D6841A4C1DE5A6C70228E840DF726DFDF673FEF51AC8",
+    "rationale": "Gate 2 is approved. Security stays deferred and MySQL 8 on the host remains the only database."
+  },
+  {
+    "timestamp": "2026-12-06T06:56:00Z",
+    "stage": "DOCUMENTATION",
+    "action_taken": "Expanded README.md with start and stop steps for MySQL, Kafka, each Spring module, the panel, and both jobs. Added .assets/SDD-Summary-Report.md as the project evaluation.",
+    "upstream_dependency": ".assets/SDD-Structure.txt",
+    "upstream_dependency_hash": "B572E29DBD0BA3F3C262D6841A4C1DE5A6C70228E840DF726DFDF673FEF51AC8",
+    "rationale": "The previous README named the stack and did not say how to start or stop a process."
+  },
+  {
+    "timestamp": "2026-12-06T07:07:22Z",
+    "stage": "DOCUMENTATION",
+    "action_taken": "Corrected document errors: duplicate summary headings, missing HTTP 503 in the control tree, score order and the MySQL-down status in SYSTEM_DESIGN, the panel gate in the manifest, the security exclusion list, the Flink UI claim in the README, and the ambiguous-scenario output.",
+    "upstream_dependency": ".assets/SDD-Structure.txt",
+    "upstream_dependency_hash": "BB4EB942A4C53EC94810E1F26FBFDFDF7C5FC403035F5DE9CB1224D057AC6588",
+    "rationale": "Those files disagreed with the control tree, the bindings, or the checked-in mains. Coverage numbers were not changed."
+  }
+]

@@ -1,0 +1,47 @@
+---
+description: Gated FRAML SDLC — Gate 2 lock, stages, audit, security deferred
+alwaysApply: true
+---
+
+# Lifecycle governance
+
+Follow `AGENTS.md`, `.assets/SDD-Structure.txt`, and
+`specs/greenfield/INSTRUCTIONS.md` plus `ORCHESTRATION_MANIFEST.md` on every chat.
+
+## Gate 2
+
+If `GATE2_APPROVAL.txt` is missing or lacks `[APPROVED: …]`, do not create or
+edit `backend/**`, `jobs/**`, `frontend/package.json`, or `frontend/src/**`.
+Refuse and ask for approval. Specs, Docker files, rules, and `.assets/**` may be edited.
+
+## Stages
+
+Implement only the current stage. Do not skip Gate 3 (MySQL schema, ten Spring
+modules, Flink job, Spark job) before `mvn clean test` in `backend/`.
+On test failure: fix code, never `@Disabled` / `@Ignore`, max 3 retries, then stop.
+Do not start container work after a Safe-Stop.
+
+## Lineage
+
+Append `SDLC_AUDIT_LOG.json` and update `SDLC_METRICS.json` per `INSTRUCTIONS.md`.
+Do not invent coverage or claim generated source in `specs/scenarios/01-greenfield.md`.
+Do not write passwords, tokens, or other secrets into the audit log, metrics, or
+scenario Outputs. Name the property only.
+
+## High impact — halt
+
+Changing SQL tables after Gate 2, adding undeclared dependencies, introducing a
+database other than MySQL 8.0, or dropping the 80% test bar requires a new human
+signature. Re-plan to Stage 1 if `PRD.md` or `SYSTEM_DESIGN.md` changes mid-run.
+
+## Security version
+
+Do not add Spring Security, OAuth2, OIDC, mTLS, RBAC, API keys, WAF,
+rate limits, secret managers, or SAR visibility separation. That work is
+`specs/brownfield/01-security-deferred.md` and is not v1.
+
+## Frontend
+
+Gate 2 is approved, so the panel may be generated in the same pass as the
+Java modules. `frontend/src/**` calls the OpenAPI catalog and does not add paths.
+Do not stop to ask whether the panel is in scope.

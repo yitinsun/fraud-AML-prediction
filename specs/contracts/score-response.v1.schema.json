@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "framl.score.response.v1",
+  "type": "object",
+  "required": ["request_id", "tx_id", "latency_ms", "decision", "scores", "explainability", "downstream_triggers"],
+  "properties": {
+    "request_id": { "type": "string" },
+    "tx_id": { "type": "string" },
+    "latency_ms": { "type": "number" },
+    "decision": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": { "enum": ["ALLOW", "STEP_UP_AUTH", "HOLD_AND_CHALLENGE", "BLOCK"] },
+        "disposition_code": { "type": "string" },
+        "challenge_type": { "type": "string" },
+        "routing_queue": { "type": "string" }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "properties": {
+        "composite_risk_score": { "type": "number" },
+        "fraud_ato_app_prob": { "type": "number" },
+        "aml_mule_layering_prob": { "type": "number" },
+        "sanctions_rule_triggered": { "type": "boolean" }
+      }
+    },
+    "explainability": {
+      "type": "object",
+      "properties": {
+        "model_version": { "const": "framl-ensemble-v4.2.1" },
+        "feature_snapshot_id": { "type": "string" },
+        "top_reason_codes": { "type": "array" }
+      }
+    },
+    "downstream_triggers": {
+      "type": "object",
+      "properties": {
+        "create_aml_case": { "type": "boolean" },
+        "auto_draft_sar_dossier": { "type": "boolean" },
+        "publish_consortium_mule_signal": { "type": "boolean" }
+      }
+    }
+  }
+}
