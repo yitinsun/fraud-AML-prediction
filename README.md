@@ -313,6 +313,7 @@ Actions are only `ALLOW`, `STEP_UP_AUTH`, `HOLD_AND_CHALLENGE`, and `BLOCK`. Cha
 - `specs/frontend/` — panel
 - `specs/brownfield/01-security-deferred.md` — not v1
 - `specs/scenarios/` — evaluation indexes, not code generators
+- `.assets/Fraud-AML-Prediction-Guidelines.md` — purpose, principles, and the panel manual
 - `.assets/SDD-Summary-Report.md` — how this spec set was used
 - `GATE2_APPROVAL.txt`
 - `SDLC_AUDIT_LOG.json`
