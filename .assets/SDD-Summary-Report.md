@@ -94,6 +94,12 @@ The 15 feature names and the sample payment that must score `HOLD_AND_CHALLENGE`
 
 **Consideration.** Empty markdown table cells in this file use `| |`. A heading must be the first line (MD041).
 
+#### `Fraud-AML-Prediction-Guidelines.md`
+
+Brochure for management and operators: why the lab exists, the ten design principles, the payment decision diagram, and the panel manual. It does not add paths. Start and stop stay in `README.md`.
+
+**Consideration.** If an action, a weight, or a route changes, edit the bindings or the frontend PRD first, then this brochure. Do not let the brochure become a second contract.
+
 ### `specs/greenfield/`
 
 These files generate the first platform.
